@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Homelabber.info — Site Statistics Report</title>
+  <meta name="robots" content="noindex" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #ea580c;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface2: #263348;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --blue: #3b82f6;
+    }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { display: flex; align-items: center; gap: 0.75rem; }
+    .logo-text { font-size: 1.5rem; font-weight: 700; }
+    .logo-text span { color: var(--primary); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(234,88,12,0.15);
+      color: var(--primary);
+      border: 1px solid rgba(234,88,12,0.3);
+    }
+    .meta { font-size: 0.8rem; color: var(--muted); }
+    h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .section { margin-bottom: 2rem; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+    }
+    .card.hero {
+      border-color: rgba(234,88,12,0.4);
+      background: rgba(234,88,12,0.08);
+      grid-column: span 2;
+    }
+    .card-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .card-value { font-size: 2.5rem; font-weight: 800; line-height: 1; color: var(--text); }
+    .card.hero .card-value { font-size: 3.5rem; color: var(--primary); }
+    .card-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.4rem; }
+    .top-pages {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .top-pages-header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .page-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.75rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .page-row:last-child { border-bottom: none; }
+    .page-rank { font-size: 0.75rem; color: var(--muted); width: 1.5rem; flex-shrink: 0; }
+    .page-path { flex: 1; font-size: 0.875rem; font-family: monospace; }
+    .page-bar-wrap { width: 120px; height: 6px; background: var(--surface2); border-radius: 999px; overflow: hidden; flex-shrink: 0; }
+    .page-bar { height: 100%; background: var(--primary); border-radius: 999px; transition: width 1s ease; }
+    .page-count { font-size: 0.875rem; font-weight: 700; width: 3rem; text-align: right; flex-shrink: 0; }
+    .chart-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 140px;
+      margin-top: 1rem;
+    }
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bar {
+      width: 100%;
+      background: var(--primary);
+      border-radius: 4px 4px 0 0;
+      opacity: 0.85;
+      transition: height 0.8s ease;
+      min-height: 2px;
+      cursor: default;
+      position: relative;
+    }
+    .bar:hover { opacity: 1; }
+    .bar-label {
+      font-size: 0.55rem;
+      color: var(--muted);
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      transform: rotate(180deg);
+      white-space: nowrap;
+    }
+    .bar-tooltip {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.3rem 0.5rem;
+      font-size: 0.7rem;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      z-index: 10;
+    }
+    .bar:hover .bar-tooltip { opacity: 1; }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .loading { color: var(--muted); padding: 4rem; text-align: center; font-size: 1rem; }
+    .error { color: #f87171; padding: 2rem; text-align: center; }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    @media (max-width: 480px) {
+      .card.hero { grid-column: span 1; }
+      .card-value { font-size: 2rem; }
+      .card.hero .card-value { font-size: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <img src="/homelabber_icon.png" alt="Homelabber.info" style="height:40px;width:40px;object-fit:contain;" />
+        <div class="logo-text">homelabber<span>.info</span></div>
+      </div>
+      <div>
+        <div class="badge">📊 Statistics Report</div>
+        <div class="meta" id="generated-at" style="margin-top:0.4rem;text-align:right;"></div>
+      </div>
+    </header>
+
+    <div id="content">
+      <div class="loading">Loading report data...</div>
+    </div>
+
+    <footer>
+      <span>homelabber.info — The Directory for Homelabbers</span>
+      <span><a href="/">← Back to site</a></span>
+    </footer>
+  </div>
+
+  <script>
+    async function loadReport() {
+      const content = document.getElementById('content');
+      try {
+        const res = await fetch('/api/report');
+        if (!res.ok) throw new Error('Failed to load');
+        const d = await res.json();
+
+        document.getElementById('generated-at').textContent =
+          'Updated: ' + new Date(d.generatedAt).toLocaleString();
+
+        const launchFormatted = new Date(d.launchDate).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+
+        // Build daily chart — all tracked days with zero-fill for gaps
+        const daily = d.daily || [];
+        const viewMap = {};
+        daily.forEach(x => { viewMap[x.date] = x.views; });
+
+        // Span from first tracked date (or 60 days ago, whichever is earlier) to today
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        let startDate;
+        if (daily.length > 0) {
+          startDate = new Date(daily[0].date + 'T00:00:00');
+          const sixtyAgo = new Date(today); sixtyAgo.setDate(sixtyAgo.getDate() - 59);
+          if (sixtyAgo < startDate) startDate = sixtyAgo;
+        } else {
+          startDate = new Date(today); startDate.setDate(startDate.getDate() - 29);
+        }
+
+        const allDays = [];
+        const cur = new Date(startDate);
+        while (cur <= today) {
+          const iso = cur.toISOString().slice(0, 10);
+          allDays.push({ date: iso, views: viewMap[iso] || 0 });
+          cur.setDate(cur.getDate() + 1);
+        }
+
+        const maxViews = Math.max(...allDays.map(x => x.views), 1);
+        const barsHtml = allDays.map(day => {
+          const pct = Math.max((day.views / maxViews) * 100, 1).toFixed(1);
+          const label = new Date(day.date + 'T00:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric' });
+          return `
+            <div class="bar-col">
+              <div class="bar" style="height:${day.views > 0 ? pct : '2'}%">
+                <div class="bar-tooltip">${label}: ${day.views.toLocaleString()} views</div>
+              </div>
+              <div class="bar-label">${label}</div>
+            </div>`;
+        }).join('');
+
+        // Top pages
+        const maxCount = d.topPages.length ? d.topPages[0].count : 1;
+        const pagesHtml = d.topPages.map((p, i) => {
+          const pct = Math.round((p.count / maxCount) * 100);
+          return `
+            <div class="page-row">
+              <span class="page-rank">${i + 1}</span>
+              <span class="page-path">${p.path || '/'}</span>
+              <div class="page-bar-wrap"><div class="page-bar" style="width:${pct}%"></div></div>
+              <span class="page-count">${p.count.toLocaleString()}</span>
+            </div>`;
+        }).join('');
+
+        // Compute this week total from daily
+        const now = new Date();
+        const weekAgo = new Date(now); weekAgo.setDate(weekAgo.getDate() - 7);
+        const thisWeek = daily
+          .filter(x => new Date(x.date) >= weekAgo)
+          .reduce((s, x) => s + x.views, 0);
+
+        // Today
+        const todayStr = now.toISOString().slice(0, 10);
+        const todayEntry = daily.find(x => x.date === todayStr);
+        const todayViews = todayEntry ? todayEntry.views : 0;
+
+        content.innerHTML = `
+          <div class="section">
+            <h2>All-Time Overview</h2>
+            <div class="cards">
+              <div class="card hero">
+                <div class="card-label">All-Time Page Views</div>
+                <div class="card-value">${d.totalHits.toLocaleString()}</div>
+                <div class="card-sub">Since launch on ${launchFormatted}</div>
+              </div>
+              <div class="card">
+                <div class="card-label">Views Today</div>
+                <div class="card-value">${todayViews.toLocaleString()}</div>
+                <div class="card-sub">${new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div>
+              </div>
+              <div class="card">
+                <div class="card-label">Views This Week</div>
+                <div class="card-value">${thisWeek.toLocaleString()}</div>
+                <div class="card-sub">Last 7 days</div>
+              </div>
+              <div class="card">
+                <div class="card-label">Days Online</div>
+                <div class="card-value">${d.daysOnline.toLocaleString()}</div>
+                <div class="card-sub">Since ${launchFormatted}</div>
+              </div>
+              <div class="card">
+                <div class="card-label">Resources Curated</div>
+                <div class="card-value">${d.totalResources.toLocaleString()}</div>
+                <div class="card-sub">Across ${d.totalCategories} categories</div>
+              </div>
+              <div class="card">
+                <div class="card-label">Guides Published</div>
+                <div class="card-value">${d.totalGuides.toLocaleString()}</div>
+                <div class="card-sub">SEO articles</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="chart-wrap">
+              <h2 style="margin-bottom:0;">Daily Page Views — Full History</h2>
+              <div class="chart-bars">${barsHtml || '<div style="color:var(--muted);padding:2rem;">No data yet</div>'}</div>
+            </div>
+          </div>
+
+          <div class="section">
+            <h2>Top Pages — All Time</h2>
+            <div class="top-pages">
+              <div class="top-pages-header">Page path — hit count</div>
+              ${pagesHtml || '<div class="page-row" style="color:var(--muted)">No page view data yet</div>'}
+            </div>
+          </div>
+        `;
+      } catch (e) {
+        content.innerHTML = `<div class="error">Failed to load report. Make sure the server is running.</div>`;
+      }
+    }
+
+    loadReport();
+    // Auto-refresh every 5 minutes
+    setInterval(loadReport, 5 * 60 * 1000);
+  </script>
+</body>
+</html>

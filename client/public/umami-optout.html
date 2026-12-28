@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Analytics opt-out</title>
+<style>body{font-family:system-ui,sans-serif;max-width:34rem;margin:3rem auto;padding:0 1rem;line-height:1.5}h1{font-size:1.4rem}a{color:#c2410c}</style>
+</head><body>
+<h1 id="msg">Setting opt-out…</h1>
+<p id="detail"></p>
+<p>Do the same on the other site in this same browser:</p>
+<ul>
+<li><a href="https://homelabber.info/umami-optout.html">homelabber.info opt-out</a></li>
+<li><a href="https://tinypc.homelabber.info/umami-optout.html">tinypc.homelabber.info opt-out</a></li>
+</ul>
+<p>Repeat once in each browser/device you use. To undo, visit this page with <code>?undo=1</code> added.</p>
+<script>
+try{
+  if(new URLSearchParams(location.search).has('undo')){
+    localStorage.removeItem('umami.disabled');
+    document.getElementById('msg').textContent='Opt-out removed on '+location.hostname;
+    document.getElementById('detail').textContent='This browser will be counted in Umami again on this site.';
+  }else{
+    localStorage.setItem('umami.disabled','1');
+    document.getElementById('msg').textContent='Done — this browser is no longer counted on '+location.hostname;
+    document.getElementById('detail').textContent='Umami flag verified: umami.disabled = '+localStorage.getItem('umami.disabled');
+  }
+}catch(e){
+  document.getElementById('msg').textContent='Could not set the flag: '+e.message;
+}
+</script>
+</body></html>
